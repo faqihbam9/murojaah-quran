@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta data-k charset="utf-8">
+<meta data-k name="viewport" content="width=device-width,initial-scale=1">
+<title>Murojaah Al-Qur'an</title>
+<meta data-k name="claude:search" content="Aplikasi kuis murojaah hafalan Al-Qur'an berbahasa Indonesia: soal sambung ayat, terjemah, dan asbabun nuzul. Pengguna mencentang surah (1–114) atau juz (1–30) dan jumlah soal, menjawab pilihan ganda atau menguji hafalan sendiri, lalu mengulang yang salah. Dibuka dengan username dan password; pemilik halaman mengatur akun lewat menu Kelola akun. Tampilan hijau kebiruan seperti ubin masjid dengan bingkai mushaf.">
+<link data-k rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@400;500;600&family=Scheherazade+New&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c5a66"><meta name="robots" content="noindex">
+<link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="apple-mobile-web-app-title" content="Murojaah">
+<style data-k>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2226);--ink:light-dark(#10282c,#e9f3f2);--soft:light-dark(#4d6468,#a5bdbe);--line:light-dark(#c3d5d6,#2c4d52);--teal:#0c5a66;--tint:light-dark(#e3f1f1,#13353b);--act:light-dark(#0c5a66,#7fd0d3);--on:light-dark(#fff,#07282d);--gold:#f2c14e;--ok:light-dark(#17693a,#8bdba6);--okb:light-dark(#dff3e5,#143e27);--no:light-dark(#a3263a,#ffa6b0);--nob:light-dark(#fbe5e8,#4b1c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+main,.in{max-width:720px;margin:auto;padding-inline:18px}
+main{padding-block:22px 48px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:none;padding:10px 16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--act);color:var(--on);border-color:var(--act);font-weight:600;width:100%}
+.main:disabled{opacity:.45;cursor:default}
+.ar{font-family:"Amiri Quran","Scheherazade New","Noto Naskh Arabic",serif;direction:rtl;font-size:27px;line-height:2.25;text-align:center;margin:0}
+.soft{color:var(--soft);font-size:14px}
+h2{font-size:18px;margin:26px 0 10px;line-height:1.3;font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="root">
+<style>
+header{background:var(--teal);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative;padding-block:24px 26px}
+h1{margin:0;font-size:clamp(28px,8vw,42px);line-height:1.1;font-weight:600}
+header p{margin:8px 0 0;max-width:34ch}
+body.quiz header p{display:none}body.quiz header .in{padding-block:12px}body.quiz h1{font-size:18px}
+#inst{margin-top:14px;background:#f2c14e;color:#10282c;border:0;font-weight:600}
+body.quiz #inst{display:none}
+#how{padding-block:16px;background:var(--tint)}
+</style>
+<header><svg aria-hidden="true"><defs><pattern id="p" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.5"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><path d="M0 32h9.4M54.6 32H64M32 0v9.4M32 54.6V64"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<div class="in"><h1>Murojaah Al-Qur'an</h1><p>Uji hafalan, arti, dan sebab turunnya ayat.</p><button type="button" id="inst" hidden>Pasang di HP</button></div></header>
+<div class="in" id="how" hidden></div>
+<style>
+#gate{max-width:400px;margin:auto}
+#gate label,#admin label{display:block;font-weight:500;margin-bottom:14px}
+#gate input,#admin textarea,#admin input{display:block;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;margin-top:5px;font:inherit;font-size:16px}
+#admin textarea{min-height:120px;resize:vertical}
+#am:not(:empty){background:var(--tint);border-radius:10px;padding:12px 14px;margin:12px 0 0;font-weight:500}#am.bad{background:var(--nob)}
+#admin details{margin-bottom:14px}#admin summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--act);font-weight:500}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.5px solid var(--line);padding-block:8px}
+.row span{overflow-wrap:anywhere}.row button{flex:none;min-height:44px;padding:6px 12px;font-size:15px}
+.new{background:var(--okb);border-radius:10px;padding:14px 16px;margin-block:0 20px}
+.new p{margin:0 0 8px}.new pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;font:500 16px/1.6 ui-monospace,monospace}
+.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.who button{min-height:44px;padding:6px 13px;font-size:15px}
+</style>
+<style>
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:18px;font-weight:600;padding:0;margin:0 0 10px}
+fieldset{margin-top:22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.n{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts label{display:block;position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;height:100%;font-weight:500;line-height:1.35}
+.opts small{display:block;color:var(--soft);font-size:13px;font-weight:400;margin-top:3px}
+.opts input:checked+span{background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+.opts input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pre button{min-height:44px;padding:6px 13px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.two label{font-size:14px;color:var(--soft)}
+.two input{display:block;width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;margin-top:4px;font-size:16px}
+#sum{margin:0 0 10px;font-weight:600;color:var(--act)}
+.pre button[aria-pressed=true]{background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+#find{display:block;width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px 10px 0 0;background:var(--bg);color:var(--ink);padding:0 13px;font-size:16px}
+#jz,#sur{height:300px;overflow-y:auto;border:1.5px solid var(--line);border-top:0;border-radius:0 0 10px 10px;margin-bottom:12px}
+#jz{border-top:1.5px solid var(--line);border-radius:10px}
+#tab{margin-bottom:14px}#tab span{text-align:center}
+:is(#jz,#sur) label{display:flex;align-items:center;gap:11px;min-height:48px;padding:6px 13px;border-bottom:1px solid var(--line);cursor:pointer}
+:is(#jz,#sur) label:has(:checked){background:var(--tint)}
+:is(#jz,#sur) input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--act)}
+:is(#jz,#sur) span{flex:1;font-weight:500}:is(#jz,#sur) small{color:var(--soft);font-size:13px}
+:is(#jz,#sur) p{padding:0 13px}
+#go{margin-top:22px}
+#weak button{display:flex;width:100%;justify-content:space-between;gap:12px;border-width:0 0 1.5px;border-radius:0;padding-inline:2px;text-align:start}
+</style>
+<main>
+<section id="gate">
+<h2 style="margin-top:0">Masuk</h2>
+<form id="login"><label>Username<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Password<input id="lp" name="password" type="password" autocomplete="current-password" required></label>
+<button class="main" id="lb">Masuk</button></form>
+<p id="lm" class="bad" role="alert"></p>
+<p class="soft" id="own">Memeriksa apakah kamu pemilik aplikasi…</p>
+<button type="button" id="re" hidden>Saya pemilik, periksa lagi</button>
+<p class="soft">Belum punya akun atau lupa password? Hubungi pengelola yang membagikan aplikasi ini.</p>
+</section>
+<section id="admin" hidden>
+<div class="who"><h2 style="margin:0">Kelola akun</h2><button id="aback">Kembali</button></div>
+<div id="flash"></div>
+<h2>Tambah akun atau ganti password</h2>
+<label>Username<input id="nu" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="contoh: ali"></label>
+<label>Password (minimal 6 karakter)<input id="np" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kosongkan agar dibuatkan otomatis"></label>
+<details><summary>Tambah banyak akun sekaligus</summary><label for="names">Satu akun per baris: username, spasi, password<textarea id="names" autocapitalize="none" spellcheck="false" placeholder="ali&#10;fatimah passwordnya"></textarea></label></details>
+<p class="soft">Kalau username sudah ada, passwordnya akan diganti.</p>
+<button class="main" id="save">Simpan akun</button>
+<p id="am" role="alert"></p>
+<div id="code"></div>
+<h2 id="lh">Daftar akun</h2><div id="list"></div>
+<p class="soft">Password disimpan dalam bentuk teracak, jadi tidak bisa dilihat lagi. Username bisa terbaca di kode halaman; jangan pakai data pribadi seperti NIK atau nomor HP.</p>
+</section>
+<section id="home" hidden>
+<div class="who" id="who"></div>
+<h2 style="margin-top:0">Pilih surah atau juz</h2>
+<div class="opts" id="tab"><label><input type="radio" name="by" id="by-s" value="s" checked><span>Per surah</span></label>
+<label><input type="radio" name="by" id="by-j" value="j"><span>Per juz</span></label></div>
+<p id="sum" role="status"></p>
+<div id="bys">
+<div class="pre" id="pre"></div>
+<input id="find" type="search" placeholder="Cari nama atau nomor surah" aria-label="Cari surah" autocomplete="off">
+<div id="sur" role="group" aria-label="Daftar 114 surah"></div>
+<div class="two" id="ayr"><label>Dari ayat<input id="a1" type="number" inputmode="numeric" min="1"></label><label>Sampai ayat<input id="a2" type="number" inputmode="numeric" min="1"></label></div>
+</div>
+<div id="byj" hidden>
+<div class="pre" id="prej"><button type="button" data-a="1">Semua juz</button><button type="button" data-a="0">Kosongkan</button></div>
+<div id="jz" role="group" aria-label="Daftar 30 juz"></div>
+</div>
+<fieldset><legend>Jenis soal</legend><div class="opts" id="modes">
+<label><input type="radio" name="mode" id="m-s" value="s" checked><span>Sambung ayat<small>Lanjutkan ayat berikutnya</small></span></label>
+<label><input type="radio" name="mode" id="m-t" value="t"><span>Terjemah<small>Cocokkan ayat dan artinya</small></span></label>
+<label><input type="radio" name="mode" id="m-a" value="a"><span>Asbabun nuzul<small>Peristiwa di balik ayat</small></span></label>
+<label><input type="radio" name="mode" id="m-c" value="c"><span>Campuran<small>Ketiganya diacak</small></span></label>
+</div></fieldset>
+<fieldset><legend>Cara menjawab</legend><div class="opts">
+<label><input type="radio" name="how" id="h-p" value="p" checked><span>Pilihan ganda<small>Empat pilihan, langsung dinilai</small></span></label>
+<label><input type="radio" name="how" id="h-m" value="m"><span>Hafalan mandiri<small>Jawab lisan, lalu buka kunci</small></span></label>
+</div></fieldset>
+<fieldset><legend>Jumlah soal</legend><div class="opts n">
+<label><input type="radio" name="num" id="n-5" value="5"><span>5</span></label>
+<label><input type="radio" name="num" id="n-10" value="10" checked><span>10</span></label>
+<label><input type="radio" name="num" id="n-20" value="20"><span>20</span></label>
+</div></fieldset>
+<button class="main" id="go">Mulai murojaah</button>
+<p class="soft" id="note" role="status"></p>
+<div id="weak"></div>
+<h2>Pakai tanpa internet</h2>
+<p class="soft" id="offs">Unduh teks 114 surah sekali saja, lalu aplikasi bisa dipakai tanpa internet.</p>
+<button type="button" id="off">Unduh semua surah</button>
+<p class="soft">Teks ayat dan terjemah Kemenag dimuat dari pustaka quran-json, jadi perlu internet. Riwayat asbabun nuzul diringkas dari kitab yang disebut di tiap soal; rujuklah guru atau kitab aslinya untuk pendalaman.</p>
+</section>
+<style>
+.bar{display:flex;align-items:center;gap:12px}
+.bar button{min-height:44px;padding:6px 12px;font-size:15px}
+.tr{flex:1;height:8px;border-radius:4px;background:var(--tint);overflow:hidden}
+.tr i{display:block;height:100%;background:var(--act);transition:width .25s}
+.ask{font-weight:600;font-size:18px;margin:18px 0 10px;line-height:1.35}
+.frame{border:2px solid var(--teal);outline:1px solid var(--gold);outline-offset:-8px;border-radius:4px;background:var(--tint);padding:22px 20px 18px;text-align:center}
+.frame .soft{margin:6px 0 0}
+.frame .txt{margin:0;text-align:start}
+#ch{display:grid;gap:9px;margin-top:14px}
+#ch button{text-align:start;line-height:1.5;width:100%}
+#ch button.ab{padding:2px 14px}
+#ch .ar{font-size:23px;text-align:start;display:block}
+#ch button:disabled{cursor:default;opacity:1}
+#ch .y{background:var(--okb);border-color:var(--ok)}#ch .x{background:var(--nob);border-color:var(--no)}
+#ch b{display:block;font-size:14px;font-weight:600}.y b,.good{color:var(--ok)}.x b,.bad{color:var(--no)}
+#fb{margin-top:18px}
+#fb h2{margin:0 0 6px}
+#fb .key{border-block:1.5px solid var(--line);padding-block:10px;margin-bottom:14px}
+.key p{margin:6px 0}
+.self{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{font-size:64px;font-weight:600;line-height:1;margin:6px 0}
+.miss{border-top:1.5px solid var(--line);padding-block:12px}
+.miss p{margin:4px 0}
+.acts{display:grid;gap:10px;margin-block:18px}
+</style>
+<section id="quiz" hidden>
+<div class="bar"><button id="quit">Keluar</button><div class="tr"><i id="prog"></i></div><span id="cnt"></span></div>
+<p class="ask" id="ask" tabindex="-1"></p><div class="frame" id="q"></div><div id="ch"></div><div id="fb" aria-live="polite"></div>
+</section>
+<section id="done" hidden></section>
+</main></div>
+<script type="application/json" id="acc">[]</script>
+<script type="module" id="app">
+// Salinan sumber halaman, diambil sebelum ada yang berubah, untuk menyimpan ulang daftar akun
+const ROOT=document.getElementById('root').innerHTML,APP=document.getElementById('app').textContent,HEAD=[...document.head.querySelectorAll('[data-k]')].map(e=>e.outerHTML);
+const END='</scr'+'ipt>';
+const page=acc=>`<!DOCTYPE html>\n<html lang="id"><head>${HEAD[0]}\n<title>Murojaah Al-Qur'an</title>\n${HEAD.slice(1).join('\n')}</head><body><div id="root">${ROOT}</div>\n<script type="application/json" id="acc">${JSON.stringify(acc).replace(/</g,'\\u003c')}${END}\n<script type="module" id="app">${APP}${END}\n</body></html>\n`;
+const ACC=await fetch('akun.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():[]).then(a=>Array.isArray(a)?a:[]).catch(()=>[]);// [{u,s,h}]
+const N=`Al-Fatihah 7|Al-Baqarah 286|Ali 'Imran 200|An-Nisa' 176|Al-Ma'idah 120|Al-An'am 165|Al-A'raf 206|Al-Anfal 75|At-Taubah 129|Yunus 109|Hud 123|Yusuf 111|Ar-Ra'd 43|Ibrahim 52|Al-Hijr 99|An-Nahl 128|Al-Isra' 111|Al-Kahf 110|Maryam 98|Taha 135|Al-Anbiya' 112|Al-Hajj 78|Al-Mu'minun 118|An-Nur 64|Al-Furqan 77|Asy-Syu'ara' 227|An-Naml 93|Al-Qasas 88|Al-'Ankabut 69|Ar-Rum 60|Luqman 34|As-Sajdah 30|Al-Ahzab 73|Saba' 54|Fatir 45|Yasin 83|As-Saffat 182|Sad 88|Az-Zumar 75|Gafir 85|Fussilat 54|Asy-Syura 53|Az-Zukhruf 89|Ad-Dukhan 59|Al-Jasiyah 37|Al-Ahqaf 35|Muhammad 38|Al-Fath 29|Al-Hujurat 18|Qaf 45|Az-Zariyat 60|At-Tur 49|An-Najm 62|Al-Qamar 55|Ar-Rahman 78|Al-Waqi'ah 96|Al-Hadid 29|Al-Mujadalah 22|Al-Hasyr 24|Al-Mumtahanah 13|As-Saff 14|Al-Jumu'ah 11|Al-Munafiqun 11|At-Tagabun 18|At-Talaq 12|At-Tahrim 12|Al-Mulk 30|Al-Qalam 52|Al-Haqqah 52|Al-Ma'arij 44|Nuh 28|Al-Jinn 28|Al-Muzzammil 20|Al-Muddassir 56|Al-Qiyamah 40|Al-Insan 31|Al-Mursalat 50|An-Naba' 40|An-Nazi'at 46|'Abasa 42|At-Takwir 29|Al-Infitar 19|Al-Mutaffifin 36|Al-Insyiqaq 25|Al-Buruj 22|At-Tariq 17|Al-A'la 19|Al-Gasyiyah 26|Al-Fajr 30|Al-Balad 20|Asy-Syams 15|Al-Lail 21|Ad-Duha 11|Asy-Syarh 8|At-Tin 8|Al-'Alaq 19|Al-Qadr 5|Al-Bayyinah 8|Az-Zalzalah 8|Al-'Adiyat 11|Al-Qari'ah 11|At-Takasur 8|Al-'Asr 3|Al-Humazah 9|Al-Fil 5|Quraisy 4|Al-Ma'un 7|Al-Kausar 3|Al-Kafirun 6|An-Nasr 3|Al-Lahab 5|Al-Ikhlas 4|Al-Falaq 5|An-Nas 6`.split('|').map(s=>{const i=s.lastIndexOf(' ');return{n:s.slice(0,i),c:+s.slice(i+1)}});
+// [surah, ayat awal, ayat akhir, ringkasan peristiwa, sumber]
+const A=[
+[2,144,144,"Selama 16 atau 17 bulan di Madinah, Nabi salat menghadap Baitul Maqdis, padahal beliau ingin menghadap Ka'bah. Ayat ini memindahkan arah kiblat.","HR. Bukhari dan Muslim, dari al-Bara' bin 'Azib"],
+[2,158,158,"Sebagian kaum Ansar merasa berat bersa'i karena di masa jahiliah ritual itu terkait dengan berhala. Ayat ini menegaskan bahwa sa'i termasuk syiar Allah.","HR. Bukhari dan Muslim, dari 'Aisyah"],
+[2,187,187,"Qais bin Sirmah tertidur sebelum sempat berbuka, lalu pingsan esok siangnya karena tetap berpuasa. Ayat ini memberi keringanan makan dan minum sepanjang malam puasa.","HR. Bukhari, dari al-Bara' bin 'Azib"],
+[3,128,128,"Dalam Perang Uhud gigi Nabi patah dan kepala beliau terluka. Beliau bertanya bagaimana suatu kaum akan beruntung setelah melukai nabinya.","HR. Muslim, dari Anas bin Malik"],
+[4,43,43,"Seorang sahabat mengimami salat setelah minum khamar, yang saat itu belum diharamkan, sehingga bacaan Surah Al-Kafirun-nya keliru.","HR. Abu Dawud dan Tirmizi, dari 'Ali bin Abi Talib"],
+[8,1,1,"Sa'd bin Abi Waqqas meminta sebilah pedang dari rampasan Perang Badar, lalu turun ketetapan tentang pembagian harta rampasan perang.","HR. Muslim, dari Sa'd bin Abi Waqqas"],
+[9,118,118,"Tiga sahabat, di antaranya Ka'b bin Malik, tidak ikut Perang Tabuk tanpa uzur dan dikucilkan sekitar lima puluh malam sampai tobat mereka diterima.","HR. Bukhari dan Muslim, dari Ka'b bin Malik"],
+[17,85,85,"Sekelompok orang Yahudi menguji Nabi dengan bertanya tentang ruh. Beliau diam menunggu wahyu.","HR. Bukhari dan Muslim, dari Ibnu Mas'ud"],
+[24,11,11,"'Aisyah tertinggal dari rombongan ketika mencari kalungnya, lalu difitnah oleh kaum munafik. Ayat ini membersihkan nama beliau.","HR. Bukhari dan Muslim, dari 'Aisyah"],
+[28,56,56,"Nabi mengajak Abu Talib mengucapkan kalimat tauhid menjelang wafatnya, tetapi pamannya itu tetap pada agama leluhurnya.","HR. Bukhari dan Muslim, dari al-Musayyab"],
+[33,5,5,"Para sahabat biasa memanggil Zaid bin Harisah dengan nama Zaid bin Muhammad, sampai turun perintah memanggil anak angkat dengan nama ayah kandungnya.","HR. Bukhari dan Muslim, dari Ibnu 'Umar"],
+[39,53,53,"Orang-orang musyrik yang telah banyak membunuh dan berzina bertanya kepada Nabi, adakah penebus bagi dosa mereka.","HR. Bukhari dan Muslim, dari Ibnu 'Abbas"],
+[48,1,1,"Dalam perjalanan pulang dari Hudaibiyah, para sahabat bersedih karena gagal berumrah. Turunlah kabar tentang kemenangan yang nyata.","HR. Bukhari dan Muslim, dari Anas bin Malik"],
+[49,2,2,"Abu Bakar dan 'Umar berselisih tentang siapa yang memimpin utusan Bani Tamim sampai suara keduanya meninggi di hadapan Nabi.","HR. Bukhari, dari Ibnu Abi Mulaikah"],
+[58,1,1,"Khaulah binti Sa'labah mengadukan suaminya, Aus bin as-Samit, yang men-zihar dirinya.","HR. Ibnu Majah dan Ahmad, dari 'Aisyah"],
+[59,9,9,"Sepasang suami istri Ansar menjamu tamu Nabi dengan jatah makan anaknya, lalu memadamkan lampu agar tamu mengira mereka ikut makan.","HR. Bukhari dan Muslim, dari Abu Hurairah"],
+[60,1,1,"Hatib bin Abi Balta'ah mengirim surat rahasia kepada penduduk Makkah tentang rencana Nabi. Surat itu ditemukan pada seorang perempuan di Raudah Khakh.","HR. Bukhari dan Muslim, dari 'Ali bin Abi Talib"],
+[62,11,11,"Ketika Nabi berkhutbah, datang kafilah dagang ke Madinah dan jamaah bubar menghampirinya hingga tersisa dua belas orang.","HR. Bukhari dan Muslim, dari Jabir bin 'Abdullah"],
+[63,1,1,"Zaid bin Arqam melaporkan ucapan 'Abdullah bin Ubay, tetapi orang itu bersumpah tidak mengatakannya. Wahyu turun membenarkan Zaid.","HR. Bukhari dan Muslim, dari Zaid bin Arqam"],
+[66,1,1,"Nabi berjanji tidak akan minum madu lagi setelah dua istrinya sepakat berkata bahwa mulut beliau berbau magafir.","HR. Bukhari dan Muslim, dari 'Aisyah"],
+[72,1,1,"Sekelompok jin mendengar bacaan Nabi ketika beliau mengimami salat Subuh di Nakhlah, lalu mereka kembali kepada kaumnya dan beriman.","HR. Bukhari dan Muslim, dari Ibnu 'Abbas"],
+[74,1,5,"Nabi melihat malaikat yang dahulu datang di Hira duduk di antara langit dan bumi. Beliau pulang dengan gentar dan minta diselimuti.","HR. Bukhari dan Muslim, dari Jabir bin 'Abdullah"],
+[75,16,19,"Nabi cepat-cepat menggerakkan lisan saat wahyu turun karena ingin segera menghafalnya.","HR. Bukhari dan Muslim, dari Ibnu 'Abbas"],
+[80,1,10,"'Abdullah bin Ummi Maktum yang tunanetra datang meminta pengajaran ketika Nabi sedang mendakwahi pembesar Quraisy, dan beliau berpaling darinya.","HR. Tirmizi, dari 'Aisyah"],
+[83,1,3,"Ketika Nabi tiba di Madinah, penduduknya termasuk yang paling buruk dalam menakar. Setelah turun wahyu, mereka memperbaiki takarannya.","HR. Ibnu Majah, dari Ibnu 'Abbas"],
+[92,5,7,"Abu Bakar memerdekakan budak-budak yang lemah. Ayahnya menyarankan agar ia memilih budak yang kuat, tetapi ia hanya mengharap balasan Allah.","Riwayat al-Hakim, dari 'Abdullah bin az-Zubair"],
+[93,1,3,"Nabi sakit dan tidak salat malam selama dua atau tiga malam. Seorang perempuan mengejek bahwa beliau telah ditinggalkan.","HR. Bukhari dan Muslim, dari Jundub bin Sufyan"],
+[96,6,19,"Abu Jahl bersumpah akan menginjak leher Nabi bila melihat beliau sujud, tetapi ia mundur ketakutan ketika mendekat.","HR. Muslim, dari Abu Hurairah"],
+[108,3,3,"Orang Quraisy mencela Nabi sebagai orang yang terputus, dan merasa diri mereka lebih baik daripada beliau.","Riwayat al-Bazzar dan an-Nasa'i, dari Ibnu 'Abbas"],
+[109,1,6,"Kaum Quraisy menawarkan kompromi: mereka menyembah Tuhan Nabi setahun, lalu Nabi menyembah tuhan mereka setahun.","Riwayat at-Tabari dan Ibnu Abi Hatim, dari Ibnu 'Abbas; sanadnya dinilai lemah"],
+[111,1,5,"Nabi mengumpulkan Quraisy di Bukit Safa untuk memberi peringatan, lalu seorang pamannya berkata, \"Celaka engkau! Untuk inikah engkau mengumpulkan kami?\"","HR. Bukhari dan Muslim, dari Ibnu 'Abbas"],
+[112,1,4,"Kaum musyrik meminta Nabi menyebutkan nasab Tuhannya.","HR. Tirmizi dan Ahmad (sebagian ulama menilainya daif), dari Ubay bin Ka'b"]];
+const PRE=[["Ad-Duha – An-Nas",93,114],["Yasin",36,36],["Al-Mulk",67,67],["Al-Kahf",18,18],["Seluruh Al-Qur'an",1,114]];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const nm=s=>N[s-1].n,ref=(s,a,b=a)=>`QS. ${nm(s)}: ${a}${b>a?'–'+b:''}`;
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const bare=t=>t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[\u0671أإآ]/g,'ا').replace(/\s+/g,' ').trim();
+const head=(t,n)=>{const w=t.trim().split(/\s+/);return w.length>n+3?w.slice(0,n).join(' ')+' …':t};
+const tail=(t,n)=>{const w=t.trim().split(/\s+/);return w.length>n+3?'… '+w.slice(-n).join(' '):t};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const Q={};// surah yang sudah dimuat
+async function load(s){
+  if(Q[s])return Q[s];
+  const m=await import(`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/id/${s}.json/+esm${tries?'?r='+tries:''}`);
+  const v=m.default.verses;
+  if(v.length!==N[s-1].c)throw Error('Jumlah ayat tidak cocok');
+  return Q[s]=v.map(x=>({t:x.text,i:x.translation,b:bare(x.text)}));
+}
+let tries=0;
+let S={view:'home',qs:[],k:0,picked:null,open:false,res:[],how:'p'};
+let me=null,owner=false,stat={};
+const sk=()=>'muroj-stat'+(me&&!owner?':'+me:'');
+
+// ---- beranda
+const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
+// awal tiap juz menurut mushaf Madinah: [surah, ayat]
+const JZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const jend=j=>{const n=JZ[j];if(!n)return[114,6];return n[1]>1?[n[0],n[1]-1]:[n[0]-1,N[n[0]-2].c]};
+const jseg=j=>{const[s1,a1]=JZ[j-1],[s2,a2]=jend(j),o=[];for(let s=s1;s<=s2;s++)o.push([s,s===s1?a1:1,s===s2?a2:N[s-1].c]);return o};
+$('jz').innerHTML=JZ.map((x,i)=>{const e=jend(i+1);return`<label><input type="checkbox" id="j-${i+1}" value="${i+1}"><span>Juz ${i+1}</span><small>${esc(nm(x[0]))} ${x[1]} – ${esc(nm(e[0]))} ${e[1]}</small></label>`}).join('');
+let jsel=new Set();// juz yang dipilih
+const juz=()=>radio('by')==='j',chooseJ=l=>{jsel=new Set(l);for(let i=1;i<=30;i++)$('j-'+i).checked=jsel.has(i)};
+let sel=new Set();// nomor surah yang dipilih
+$('sur').innerHTML=N.map((x,i)=>`<label><input type="checkbox" id="s-${i+1}" value="${i+1}"><span>${i+1}. ${esc(x.n)}</span><small>${x.c} ayat</small></label>`).join('')+'<p class="soft" id="none" hidden>Surah tidak ditemukan.</p>';
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${esc(p[0])}</button>`).join('')+'<button type="button" data-i="-1">Kosongkan</button>';
+const span=(f,t)=>Array.from({length:t-f+1},(_,i)=>f+i);
+function range(){
+  if(juz()){const js=[...jsel].sort((a,b)=>a-b);return{js,list:[],seg:js.flatMap(jseg)}}
+  const list=[...sel].sort((a,b)=>a-b);
+  if(list.length!==1)return{list,a1:1,a2:999,seg:list.map(x=>[x,1,N[x-1].c])};
+  const c=N[list[0]-1].c;let a1=Math.min(c,Math.max(1,+$('a1').value||1)),a2=Math.min(c,Math.max(1,+$('a2').value||c));
+  if(a1>a2)[a1,a2]=[a2,a1];return{list,a1,a2,seg:[[list[0],a1,a2]]};
+}
+const inA=r=>A.filter(x=>r.seg.some(g=>g[0]===x[0]&&x[1]<=g[2]&&x[2]>=g[1]));
+function choose(list){
+  sel=new Set(list);for(let i=1;i<=114;i++)$('s-'+i).checked=sel.has(i);
+  $('a1').value=1;$('a2').value=list.length===1?N[list[0]-1].c:'';sync();
+}
+function names(l){// "Ad-Duha – An-Nas" bila berurutan, selain itu sebutkan
+  if(l.length===114)return"seluruh Al-Qur'an";
+  if(l.length>2&&l[l.length-1]-l[0]===l.length-1)return nm(l[0])+' – '+nm(l[l.length-1]);
+  return l.slice(0,3).map(nm).join(', ')+(l.length>3?`, dan ${l.length-3} lainnya`:'');
+}
+function sync(){
+  const r=range(),l=r.list,one=l.length===1;$('ayr').hidden=!one;$('bys').hidden=!!r.js;$('byj').hidden=!r.js;
+  if(one)$('a1').max=$('a2').max=N[l[0]-1].c;
+  $('sum').textContent=r.js?(r.js.length===30?'30 juz dipilih: seluruh Al-Qur\'an':r.js.length?`${r.js.length} juz dipilih: Juz ${r.js.length>2&&r.js[r.js.length-1]-r.js[0]===r.js.length-1?r.js[0]+' – '+r.js[r.js.length-1]:r.js.join(', ')}`:'Belum ada juz dipilih'):l.length?`${l.length} surah dipilih: ${names(l)}`:'Belum ada surah dipilih';
+  $('pre').querySelectorAll('button').forEach(b=>{const p=PRE[b.dataset.i];if(p)b.setAttribute('aria-pressed',l.length===p[2]-p[1]+1&&l[0]===p[1]&&l[l.length-1]===p[2])});
+  const m=radio('mode'),c=inA(r).length;let s='';
+  if(m==='a')s=c?`Ada ${c} peristiwa asbabun nuzul di pilihanmu, jadi paling banyak ${c*2} soal.`:'Belum ada soal asbabun nuzul di pilihanmu. Pilih seluruh Al-Qur\'an untuk semua soal.';
+  if(m==='c'&&!c)s='Belum ada soal asbabun nuzul di pilihanmu, jadi campurannya hanya sambung ayat dan terjemah.';
+  if(!r.seg.length)s=`Pilih minimal satu ${r.js?'juz':'surah'} dulu.`;
+  $('note').textContent=s;$('go').disabled=!r.seg.length||m==='a'&&!c;
+  put('muroj-set',{m,h:radio('how'),n:radio('num'),by:radio('by'),j:[...jsel],s:[...sel],a1:+$('a1').value||1,a2:+$('a2').value||0});
+}
+function weak(){
+  const w=Object.entries(stat).filter(([,v])=>v[1]>=3&&v[0]/v[1]<.8).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,5);
+  $('weak').innerHTML=w.length?'<h2>Surah yang perlu diulang</h2>'+w.map(([s,v])=>`<button type="button" data-s="${+s}"><span>${esc(nm(+s))}</span><span class="soft">${+v[0]} dari ${+v[1]} benar</span></button>`).join(''):'';
+}
+// ---- penyusun soal
+const pick=a=>a[Math.random()*a.length|0];
+async function near(s,ok,n){// pengecoh: surah yang sama dulu, lalu surah tetangga
+  let v=(await load(s)).map((x,i)=>({s,a:i+1,...x}));let out=[],seen=[];
+  const add=l=>{for(const x of l){if(out.length>=n)return;const h=head(x.b,9),g=x.i.trim();if(ok(x)&&!seen.some(y=>y.h===h||y.g===g)){seen.push({h,g});out.push(x)}}};
+  add.first=0;add(shuf(v));
+  for(const d of[1,-1,2,-2,3,-3]){if(out.length>=n)break;const z=s+d;if(z<1||z>114)continue;add(shuf((await load(z)).map((x,i)=>({s:z,a:i+1,...x}))))}
+  return out;
+}
+const differ=(x,y)=>head(x.b,9)!==head(y.b,9)&&x.i.trim()!==y.i.trim();
+async function mkS(s,a){
+  const v=await load(s),p=v[a-1],k=v[a];if(!k)return;
+  if(v.filter(x=>x.b===p.b).length>1)return;// ayat berulang punya lebih dari satu sambungan
+  const d=await near(s,x=>differ(x,k)&&x.b!==p.b,3);
+  return{y:'s',s,ask:'Apa sambungan ayat ini?',ar:tail(p.t,22),full:p.t,ref:ref(s,a),ch:shuf([{ar:head(k.t,9),ok:1},...d.map(x=>({ar:head(x.t,9)}))]),key:{ar:k.t,i:k.i,ref:ref(s,a+1)}};
+}
+async function mkT(s,a){
+  const v=await load(s),p=v[a-1],rev=Math.random()<.4,d=await near(s,x=>differ(x,p),3);
+  const key={ar:p.t,i:p.i,ref:ref(s,a)};
+  return rev?{y:'t',s,ask:'Ayat manakah yang artinya berikut ini?',tx:p.i,ref:'QS. '+nm(s),ch:shuf([{ar:head(p.t,9),ok:1},...d.map(x=>({ar:head(x.t,9)}))]),key}
+  :{y:'t',s,ask:'Apa arti ayat ini?',ar:p.t,ref:ref(s,a),ch:shuf([{tx:p.i,ok:1},...d.map(x=>({tx:x.i}))]),key};
+}
+async function mkA(x,kind){
+  const[s,a,b,tx,src]=x,v=await load(s),r=ref(s,a,b),d=shuf(A.filter(z=>z!==x)).slice(0,3),key={ar:v[a-1].t,i:v[a-1].i,ref:r,as:tx,src,from:b>a?ref(s,a):''};
+  return kind?{y:'a',s,ask:'Peristiwa apa yang melatari turunnya ayat ini?',ar:head(v[a-1].t,22),ref:r,ch:shuf([{tx,ok:1},...d.map(z=>({tx:z[3]}))]),key}
+  :{y:'a',s,ask:'Ayat manakah yang turun berkenaan dengan peristiwa ini?',tx,ref:'',ch:shuf([{tx:r,ok:1},...d.map(z=>({tx:ref(z[0],z[1],z[2])}))]),key};
+}
+async function build(mode,r,n){
+  const spots=[];for(const[s,a1,a2]of r.seg)for(let a=a1;a<=a2;a++)spots.push([s,a]);
+  const as=shuf(inA(r)),jobs=[];
+  if(mode==='a'){const f=as.map(()=>Math.random()<.5);[0,1].forEach(z=>as.forEach((x,i)=>jobs.push(()=>mkA(x,!!z!==f[i]))))}
+  const sp=shuf(spots),nA=mode==='c'?Math.min(as.length,Math.round(n/3)):0;
+  if(mode==='c')as.slice(0,nA).forEach(x=>jobs.push(()=>mkA(x,Math.random()<.5)));
+  // pilih posisi dulu supaya hanya surah yang diperlukan yang dimuat
+  if(mode!=='a')sp.slice(0,n*4+30).forEach(([s,a],i)=>jobs.push(()=>(mode==='s'||mode==='c'&&i%2?mkS:mkT)(s,a)));
+  const out=[];
+  for(let i=0;i<jobs.length&&out.length<n;){const part=await Promise.all(jobs.slice(i,i+=n-out.length).map(f=>f()));out.push(...part.filter(Boolean))}
+  return shuf(out);
+}
+async function start(){
+  const g=$('go');g.disabled=true;g.textContent='Menyiapkan soal…';let msg='';
+  try{const qs=await build(radio('mode'),range(),+radio('num'));
+    if(qs.length)play(qs,radio('how'));else msg='Pilihan ini terlalu pendek untuk membuat soal. Tambah jumlah ayatnya.';
+  }catch(e){tries++;msg='Teks ayat gagal dimuat. Periksa koneksi internet, lalu tekan Mulai lagi.'}
+  g.textContent='Mulai murojaah';sync();if(msg)$('note').textContent=msg;
+}
+// ---- kuis
+function play(qs,how){S={view:'quiz',qs,k:0,picked:null,open:false,res:[],how};draw();focusAsk()}
+const focusAsk=()=>{scrollTo(0,0);$('ask').focus({preventScroll:true})};
+const keyHtml=k=>`<p class="ar" lang="ar">${esc(k.ar)}</p><p>${esc(k.i)}</p><p class="soft">${esc(k.from||k.ref)}</p>${k.as?`<p><b>${esc(k.ref)}.</b> ${esc(k.as)}</p><p class="soft">${esc(k.src)}</p>`:''}`;
+function draw(){
+  document.body.className=me&&S.view==='quiz'?'quiz':'';
+  const v0=me?S.view:'gate';for(const v of['gate','admin','home','quiz','done'])$(v).hidden=v0!==v;
+  if(v0==='gate')return;
+  if(v0==='admin')return admin();
+  if(S.view==='home'){$('who').innerHTML=owner?'<span class="soft">Kamu masuk sebagai pemilik</span><button id="manage">Kelola akun</button>':`<span class="soft">Masuk sebagai ${esc(me)}</span><button id="out">Keluar akun</button>`;weak();sync();return}
+  if(S.view==='done')return result();
+  const q=S.qs[S.k],n=S.qs.length,p=S.how==='p';
+  $('cnt').textContent=`${S.k+1} / ${n}`;$('prog').style.width=(S.k+(S.open?1:0))/n*100+'%';
+  $('ask').textContent=q.ask;
+  $('q').innerHTML=(q.ar?`<p class="ar" lang="ar">${esc(q.ar)}</p>`:`<p class="txt">${esc(q.tx)}</p>`)+(q.ref?`<p class="soft">${esc(q.ref)}</p>`:'');
+  $('ch').innerHTML=p?q.ch.map((c,i)=>{const cl=S.open?(c.ok?'y':i===S.picked?'x':''):'';
+    return`<button data-i="${i}" class="${cl}${c.ar?' ab':''}" ${S.open?'disabled':''}>${cl?`<b>${c.ok?'Jawaban benar':'Pilihanmu'}</b>`:''}${c.ar?`<span class="ar" lang="ar">${esc(c.ar)}</span>`:esc(c.tx)}</button>`}).join('')
+    :S.open?'':'<button class="main" id="reveal" style="text-align:center">Buka kunci jawaban</button>';
+  const last=S.k===n-1,ok=p&&S.open&&q.ch[S.picked]?.ok;
+  $('fb').innerHTML=!S.open?'':(p?`<h2 class="${ok?'good':'bad'}">${ok?'Benar':'Belum tepat'}</h2>`:'<h2>Kunci jawaban</h2>')+`<div class="key">${keyHtml(q.key)}</div>`+
+    (p?`<button class="main" id="next">${last?'Lihat hasil':'Soal berikutnya'}</button>`:'<div class="self"><button data-g="0">Belum lancar</button><button class="main" data-g="1">Lancar</button></div>');
+}
+function grade(ok){const s=S.qs[S.k].s,v=stat[s]||[0,0];stat[s]=[v[0]+(ok?1:0),v[1]+1];put(sk(),stat);S.res[S.k]=ok?1:0}
+function next(){S.picked=null;S.open=false;if(++S.k>=S.qs.length)S.view='done';draw();if(S.view==='quiz')focusAsk();else scrollTo(0,0)}
+function result(){
+  const ok=S.res.filter(Boolean).length,n=S.qs.length,miss=S.qs.filter((_,i)=>!S.res[i]);
+  $('done').innerHTML=`<h2 style="margin-top:0">Hasil murojaah</h2><p class="score">${ok}/${n}</p><p>${miss.length?`${miss.length} soal perlu diulang.`:'Semua jawaban benar. Barakallahu fiik.'}</p>
+  <div class="acts">${miss.length?'<button class="main" id="again">Ulangi yang salah</button>':''}<button id="more" class="${miss.length?'':'main'}">Soal baru, pilihan sama</button><button id="back">Ubah pilihan</button></div>
+  ${miss.length?'<h2>Pelajari lagi</h2>':''}${miss.map(q=>`<div class="miss">${q.y==='s'?`<p class="ar" lang="ar">${esc(q.full)}</p><p class="soft" style="text-align:center">dilanjutkan dengan</p>`:''}${keyHtml(q.key)}</div>`).join('')}`;
+}
+const on=(i,f)=>$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)f(b)});
+on('pre',b=>{const p=PRE[b.dataset.i];choose(p?span(p[1],p[2]):[])});
+$('sur').addEventListener('change',e=>{const n=+e.target.value;e.target.checked?sel.add(n):sel.delete(n);const l=[...sel];$('a1').value=1;$('a2').value=l.length===1?N[l[0]-1].c:'';sync()});
+const plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+$('find').addEventListener('input',()=>{const q=plain($('find').value);let n=0;N.forEach((x,i)=>{const ok=!q||(/^\d+$/.test(q)?String(i+1).startsWith(q):plain(x.n).includes(q));$('s-'+(i+1)).parentNode.hidden=!ok;n+=ok});$('none').hidden=n>0;$('sur').scrollTop=0});
+on('prej',b=>{chooseJ(+b.dataset.a?span(1,30):[]);sync()});
+$('jz').addEventListener('change',e=>{const n=+e.target.value;e.target.checked?jsel.add(n):jsel.delete(n);sync()});
+on('weak',b=>{$('by-s').checked=true;choose([+b.dataset.s]);scrollTo(0,0)});
+on('go',start);
+for(const e of document.querySelectorAll('#home [type=radio],#ayr input'))e.addEventListener('change',()=>{if(e.id==='a1'||e.id==='a2'){const r=range();$('a1').value=r.a1;$('a2').value=r.a2}sync()});
+on('quit',()=>{if(S.res.length)S={...S,view:'done',qs:S.qs.slice(0,S.res.length)};else S.view='home';draw();scrollTo(0,0)});
+on('ch',b=>{if(b.id!=='reveal'){S.picked=+b.dataset.i;grade(S.qs[S.k].ch[S.picked].ok)}S.open=true;draw();($('next')||document.querySelector('#fb .main')).focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest'})});
+on('fb',b=>{if(b.dataset.g!=null)grade(+b.dataset.g);next()});
+on('done',b=>{if(b.id==='again')play(shuf(S.qs.filter((_,i)=>!S.res[i])).map(q=>({...q,ch:shuf(q.ch)})),S.how);else{S.view='home';draw();scrollTo(0,0);if(b.id==='more')start()}});
+// ---- akun
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(p,salt){
+  const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:300000},k,256));
+}
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+// petik, aksen, dan tanda lain dibuang, baik saat menyimpan maupun saat masuk
+const uname=t=>t.trim().toLowerCase().normalize('NFD').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'');
+function enter(u,o){me=u;owner=o;stat=get(sk(),{});draw()}
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();const u=uname($('lu').value),p=$('lp').value.trim(),b=$('lb');
+  b.disabled=true;b.textContent='Memeriksa…';$('lm').textContent='';
+  try{const a=ACC.find(x=>x.u===u),h=await hash(p,a?a.s:'-');
+    if(a&&a.h===h){put('muroj-login',{u,s:a.s});$('lp').value='';S={...S,view:'home'};enter(u,false);scrollTo(0,0)}
+    else $('lm').textContent='Username atau password salah.';
+  }catch{$('lm').textContent='Tidak bisa memeriksa akun di browser ini. Coba browser lain.'}
+  b.disabled=false;b.textContent='Masuk';
+});
+on('who',b=>{if(b.id==='manage')S={...S,view:'admin'};else{put('muroj-login',null);me=null}draw();scrollTo(0,0)});
+on('aback',()=>{S={...S,view:'home'};draw();scrollTo(0,0)});
+let flash=null,sure='',busy=false;
+function admin(){
+  $('flash').innerHTML=flash?`<div class="new"><p><b>Akun tersimpan.</b> Catat sekarang, password tidak ditampilkan lagi.</p><pre>${esc(flash)}</pre><button id="copy">Salin</button></div>`:'';
+  $('lh').textContent=`Daftar akun (${ACC.length})`;
+  $('list').innerHTML=ACC.length?ACC.map(a=>`<div class="row"><span>${esc(a.u)}</span><button data-u="${esc(a.u)}">${sure===a.u?'Yakin hapus?':'Hapus'}</button></div>`).join(''):'<p class="soft">Belum ada akun. Selain kamu, belum ada yang bisa masuk.</p>';
+}
+const say=(t,bad)=>{const e=$('am');e.className=bad?'bad':'';e.textContent=t;if(bad)e.scrollIntoView({block:'center'})};
+const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),ms))]);
+let kode='';
+async function commit(acc,note){
+  $('code').innerHTML='';
+  try{
+    say('Menyimpan…');
+    const art=window.claude?.use?await wait(window.claude.use('artifact'),15000):null;if(!art)throw{code:'not_available'};
+    try{sessionStorage.setItem('muroj-flash',JSON.stringify({t:note}))}catch{}
+    await wait(art.publish(page(acc)),30000);
+    // halaman memuat ulang sendiri; bila tidak, tampilkan hasilnya di sini
+    ACC.splice(0,ACC.length,...acc);flash=note;for(const i of['names','nu','np'])$(i).value='';say('');admin();scrollTo(0,0);
+  }catch(e){
+    try{sessionStorage.removeItem('muroj-flash')}catch{}
+    const c=e?.code||'gangguan';
+    if(c==='conflict')return say('Halaman baru saja diperbarui. Tutup lalu buka lagi aplikasi ini, kemudian ulangi.',true);
+    if(c==='rate_limited')return say('Terlalu sering menyimpan. Tunggu satu menit, lalu coba lagi.',true);
+    kode='KODE AKUN MUROJAAH: '+JSON.stringify(acc);
+    say(`Belum tersimpan (kode: ${c}). Tampilan ini tidak mengizinkan aplikasi menyimpan. Pakai cara cadangan di bawah.`,true);
+    $('code').innerHTML=`<div class="new" style="margin-top:14px">${note?`<p><b>1. Catat akun ini</b></p><pre>${esc(note)}</pre>`:''}<p><b>${note?'2. ':''}Salin kode, lalu kirim ke chat Claude.</b> Claude yang akan memasangnya. Kode ini tidak memuat password aslinya.</p><button type="button" id="ckode">Salin kode</button><textarea id="kode" readonly aria-label="Kode akun" style="margin-top:12px">${esc(kode)}</textarea></div>`;
+  }
+}
+$('code').addEventListener('click',async e=>{if(e.target.id!=='ckode')return;try{await navigator.clipboard.writeText(kode);e.target.textContent='Tersalin'}catch{$('kode').focus();$('kode').select();e.target.textContent='Tekan lama pada kode, lalu salin'}});
+on('save',async()=>{
+  if(busy)return;
+  const one=uname($('nu').value),op=$('np').value.trim(),rows=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.split(/\s+/)),list=new Map();
+  if(!one&&op)return say('Username belum diisi.',true);
+  if(one)rows.unshift([one,...(op?[op]:[])]);
+  if(!rows.length)return say('Isi username dulu.',true);
+  for(const[u0,p,...x]of rows){const u=uname(u0);
+    const err=!/^[a-z0-9._-]{3,30}$/.test(u)?'username harus 3–30 huruf atau angka':x.length?'satu baris hanya boleh berisi username dan password':p&&/\s/.test(p)?'password tidak boleh memakai spasi':p&&p.length<6?'password minimal 6 karakter':list.has(u)?'username tertulis dua kali':'';
+    if(err)return say(`Akun "${u0}" belum bisa disimpan: ${err}.`,true);
+    list.set(u,p||rnd(10))}
+  busy=true;$('save').disabled=true;
+  try{let n=0;const acc=ACC.filter(a=>!list.has(a.u));
+    for(const[u,p]of list){say(`Mengamankan password ${++n} dari ${list.size}…`);const s=rnd(16);acc.push({u,s,h:await hash(p,s)})}
+    acc.sort((a,b)=>a.u<b.u?-1:1);
+    await commit(acc,[...list].map(([u,p])=>`Username: ${u}\nPassword: ${p}`).join('\n\n'));
+  }catch{say('Password tidak bisa diamankan di browser ini. Coba browser lain.',true)}
+  busy=false;$('save').disabled=false;
+});
+on('list',async b=>{if(busy)return;const u=b.dataset.u;if(sure!==u){sure=u;return admin()}sure='';busy=true;b.disabled=true;await commit(ACC.filter(a=>a.u!==u),'');busy=false;admin()});
+$('flash').addEventListener('click',async e=>{if(e.target.id!=='copy')return;try{await navigator.clipboard.writeText(flash);e.target.textContent='Tersalin'}catch{e.target.textContent='Gagal, salin manual'}});
+// ---- mulai
+function boot(d){
+  const c=get('muroj-set',{m:'s',h:'p',n:'10',s:span(93,114)});
+  for(const i of['m-'+c.m,'h-'+c.h,'n-'+c.n])if($(i))$(i).checked=true;
+  chooseJ((Array.isArray(c.j)?c.j:[]).filter(x=>x>=1&&x<=30));if(c.by==='j')$('by-j').checked=true;
+  const l0=(Array.isArray(c.s)?c.s:c.f?span(+c.f,+c.t):[]).filter(x=>x>=1&&x<=114);
+  choose(l0);if(l0.length===1&&c.a2){$('a1').value=c.a1;$('a2').value=c.a2;sync()}
+  if(d&&d.view)S=d.view==='admin'?{...d,view:'home'}:d;
+  const l=get('muroj-login',null),a=l&&ACC.find(x=>x.u===l.u&&x.s===l.s);
+  if(a)enter(a.u,false);else draw();
+  $('own').hidden=true;
+}
+async function check(){
+  $('re').hidden=true;$('own').hidden=false;$('own').textContent='Memeriksa apakah kamu pemilik aplikasi…';
+  const user=await window.claude?.use?.('user').catch(()=>null),yes=await user?.isOwner?.().catch(()=>false);
+  if(!yes){$('own').hidden=!!user;$('own').textContent='Pemilik aplikasi: buka halaman ini di akun Claude-mu agar masuk tanpa password.';$('re').hidden=!!user;return}
+  let f=null;try{f=JSON.parse(sessionStorage.getItem('muroj-flash'));sessionStorage.removeItem('muroj-flash')}catch{}
+  if(f){flash=f.t||null;S={...S,view:'admin'}}
+  enter('pemilik',true);
+}
+$('re').addEventListener('click',check);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+// ---- versi pasang
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ask=null;
+$('inst').hidden=!!app;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;$('how').hidden=true});
+$('inst').addEventListener('click',async()=>{
+  if(ask){const e=ask;ask=null;await e.prompt();return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('how').hidden=false;$('how').textContent=ios?'Buka halaman ini di Safari, tekan tombol Bagikan, lalu pilih "Tambah ke Layar Utama".':'Buka halaman ini di Chrome, tekan menu titik tiga di kanan atas, lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".';
+});
+$('off').addEventListener('click',async()=>{
+  const b=$('off'),t=$('offs');b.disabled=true;
+  try{
+    if(!('serviceWorker'in navigator))throw 0;
+    await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,3000)});
+    const c=await caches.open('muroj-teks'),url=s=>`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/id/${s}.json/+esm`;let n=0;
+    for(let i=1;i<=114;i+=6)await Promise.all(span(i,Math.min(114,i+5)).map(async s=>{if(!await c.match(url(s))){const x=await fetch(url(s));if(!x.ok)throw 0;await c.put(url(s),x)}t.textContent=`Mengunduh ${++n} dari 114 surah…`}));
+    await document.fonts.load('27px "Amiri Quran"','قل').catch(()=>{});
+    put('muroj-off',1);t.textContent='114 surah sudah tersimpan di HP ini. Aplikasi bisa dipakai tanpa internet.';b.hidden=true;
+  }catch{t.textContent='Unduhan belum selesai. Periksa internet, lalu tekan lagi untuk melanjutkan.';b.disabled=false}
+});
+if(get('muroj-off',0)&&'caches'in window)caches.open('muroj-teks').then(c=>c.keys()).then(k=>{if(k.length>=114){$('offs').textContent='114 surah sudah tersimpan di HP ini. Aplikasi bisa dipakai tanpa internet.';$('off').hidden=true}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let up=false;const once=d=>{if(!up){up=true;boot(d)}};
+hot?.ready?hot.ready(once):once(hot?.data);setTimeout(once,3000);
+</script>
+</body></html>

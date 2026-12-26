@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pengelola Murojaah</title>
+<link rel="manifest" href="kelola.webmanifest"><meta name="theme-color" content="#10282c"><meta name="robots" content="noindex"><link rel="icon" href="kelola-192.png"><link rel="apple-touch-icon" href="kelola-192.png"><meta name="apple-mobile-web-app-title" content="Pengelola">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap"><style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2226);--ink:light-dark(#10282c,#e9f3f2);--soft:light-dark(#4d6468,#a5bdbe);--line:light-dark(#c3d5d6,#2c4d52);--tint:light-dark(#e3f1f1,#13353b);--act:light-dark(#0c5a66,#7fd0d3);--on:light-dark(#fff,#07282d);--okb:light-dark(#dff3e5,#143e27);--no:light-dark(#a3263a,#ffa6b0);--nob:light-dark(#fbe5e8,#4b1c26)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif}
+header{background:#10282c;color:#fff;border-bottom:6px solid #f2c14e}
+.in{max-width:640px;margin:auto;padding:22px 18px}h1{margin:0;font-size:28px;line-height:1.15}header p{margin:6px 0 0}
+h2{font-size:19px;margin:28px 0 10px}h2:first-child{margin-top:0}[hidden]{display:none!important}
+button,.btn{font:inherit;font-weight:500;color:inherit;cursor:pointer;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:none;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--act);color:var(--on);border-color:var(--act);width:100%;font-weight:600}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+label{display:block;font-weight:500;margin-bottom:14px}input,textarea{display:block;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;margin-top:5px;font:inherit}textarea{min-height:110px}
+.soft{color:var(--soft);font-size:14px}.msg:not(:empty){border-radius:10px;padding:12px 14px;background:var(--tint);font-weight:500;margin-top:14px}.msg.bad{background:var(--nob);color:var(--no)}.msg.good{background:var(--okb)}
+.card{background:var(--okb);border-radius:10px;padding:14px 16px;margin-top:14px}.card pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 16px/1.6 ui-monospace,monospace;margin:6px 0 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.row{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line);padding:8px 0}.row span{flex:1;overflow-wrap:anywhere;font-weight:500}.row button{min-height:44px;padding:6px 11px;font-size:14px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--act);font-weight:500}ol{padding-left:22px}li{margin-bottom:18px}li .btn{margin-top:8px}a{color:var(--act)}a.main{color:var(--on)}code{overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="in"><h1>Pengelola Murojaah</h1><p>Atur siapa yang boleh memakai aplikasi.</p><button id="inst" style="margin-top:12px;background:#f2c14e;color:#10282c;border:0">Pasang di HP</button><p id="how" hidden></p></div></header>
+<div class="in">
+<section id="masuk"><h2>Hubungkan HP ini</h2><p>Tempel token GitHub yang tadi kamu buat. Cukup sekali di HP ini.</p>
+<label>Token GitHub<input id="tk" type="password" autocomplete="off"></label><button class="main" id="hub">Hubungkan</button><p id="m1" class="msg" role="alert"></p>
+<p class="soft">Token ini kunci akun GitHub-mu. Jangan kirim ke siapa pun, termasuk ke chat Claude. <a href="https://github.com/settings/tokens/new?scopes=repo&description=Pengelola%20Murojaah" target="_blank" rel="noopener">Buat token baru</a></p></section>
+<section id="isi" hidden>
+<h2>Tambah peserta</h2>
+<label>Username<input id="nu" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="contoh: ali"></label>
+<label>Password (minimal 6 karakter)<input id="np" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kosongkan agar dibuatkan otomatis"></label>
+<details><summary>Tambah banyak sekaligus</summary><label>Satu orang per baris: username, spasi, password<textarea id="many" autocapitalize="none" spellcheck="false" placeholder="ali&#10;fatimah passwordnya"></textarea></label></details>
+<button class="main" id="save">Simpan peserta</button><p id="m2" class="msg" role="status"></p><div id="hasil"></div>
+<h2 id="lh">Daftar peserta</h2><input id="cari" type="search" placeholder="Cari username" aria-label="Cari username"><div id="list"></div>
+<h2>Aplikasi peserta</h2><p id="link"></p><div class="acts"><button id="bl">Bagikan link</button><button id="sl">Salin link</button></div>
+<h2>HP ini</h2><p class="soft">Kalau HP ini dijual atau dipinjamkan, hapus dulu tokennya.</p><button id="lepas">Hapus token dari HP ini</button>
+</section></div>
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const API='https://api.github.com';let token='';
+async function gh(path,method='GET',body){
+  let x;try{x=await fetch(API+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+  catch{throw{code:0}}
+  const j=await x.json().catch(()=>null);if(!x.ok)throw{code:x.status,msg:j?.message||''};
+  return Object.assign(j||{}, {_scope:x.headers.get('X-OAuth-Scopes')});
+}
+const kata=e=>e?.teks||({0:'Tidak ada sambungan internet.',401:'Token salah atau sudah kedaluwarsa. Buat token baru.',403:'GitHub menolak. Pastikan kotak "repo" dicentang saat membuat token, atau tunggu beberapa menit.',404:'Situs tidak ditemukan dengan token ini. Pastikan tokennya dari akun GitHub yang sama dan kotak "repo" dicentang.'}[e?.code]||`Gagal (${e?.code||'gangguan'}${e?.msg?': '+e.msg:''}). Coba lagi.`);
+const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+const say=(id,t,c='')=>{$(id).className='msg '+c;$(id).textContent=t};
+async function salin(t,b){try{await navigator.clipboard.writeText(t);b.textContent='Tersalin'}catch{b.textContent='Gagal, salin manual'}}
+async function bagi(t,b){if(!navigator.share)return salin(t,b);try{await navigator.share({text:t})}catch(e){if(e.name!=='AbortError')salin(t,b)}}
+
+const [OWNER,REPO]=window.__uji||[location.hostname.split('.')[0],location.pathname.split('/')[1]],DASAR=new URL('./',location.href).href;
+const simpan=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}},baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(p,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:300000},k,256))}
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const uname=t=>t.trim().toLowerCase().normalize('NFD').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'');
+let ACC=[],sure='',busy=false,urut=0;
+const P=`/repos/${OWNER}/${REPO}/contents/akun.json`;
+async function ambil(){const f=await gh(P);const a=JSON.parse(atob(f.content.replace(/\s/g,'')));if(!Array.isArray(a))throw{teks:'Daftar akun di situs rusak. Pulihkan akun.json lewat riwayat di GitHub.'};return{a,sha:f.sha}}
+// ubah: fungsi dari daftar terbaru ke daftar baru, supaya perubahan dari HP lain tidak hilang
+async function tulis(ubah,pesan){
+  for(let i=0;;i++){const{a,sha}=await ambil(),b=ubah(a);
+    try{await gh(P,'PUT',{message:pesan,content:btoa(JSON.stringify(b)),sha});ACC=b;daftar();pantau(JSON.stringify(b));return}
+    catch(e){if(e.code!==409||i>=2)throw e;await tunggu(700)}}
+}
+async function pantau(isi){
+  const no=++urut;
+  for(let i=0;i<60;i++){await tunggu(5000);if(no!==urut)return;
+    try{const x=await fetch('akun.json?t='+Date.now(),{cache:'no-store'});if(x.ok&&JSON.stringify(await x.json())===isi)return say('m2','Sudah aktif. Peserta bisa masuk sekarang.','good')}catch{}
+    if(i===0)say('m2','Tersimpan. Menunggu aktif di aplikasi peserta, biasanya sekitar satu menit…')}
+  say('m2','Tersimpan, tetapi belum aktif. GitHub kadang butuh sampai 10 menit.');
+}
+function daftar(){
+  const q=uname($('cari').value),l=ACC.filter(a=>a.u.includes(q));$('lh').textContent=`Daftar peserta (${ACC.length})`;$('cari').hidden=ACC.length<8;
+  $('list').innerHTML=l.length?l.map(a=>`<div class="row"><span>${esc(a.u)}</span><button data-r="${esc(a.u)}">Ganti password</button><button data-u="${esc(a.u)}">${sure===a.u?'Yakin?':'Hapus'}</button></div>`).join(''):`<p class="soft">${ACC.length?'Tidak ditemukan.':'Belum ada peserta.'}</p>`;
+}
+const pesan=(u,p)=>`Assalamu'alaikum. Ini akses aplikasi Murojaah Al-Qur'an.\n\nLink: ${DASAR}\nUsername: ${u}\nPassword: ${p}\n\nBuka link di Chrome, lalu tekan "Pasang di HP".`;
+let baru=[];
+async function tambah(list){
+  busy=true;$('save').disabled=true;$('hasil').innerHTML='';
+  try{const isi=[];let n=0;for(const[u,p]of list){say('m2',`Mengamankan password ${++n} dari ${list.size}…`);const s=rnd(16);isi.push({u,s,h:await hash(p,s)})}
+    say('m2','Menyimpan…');await tulis(a=>[...a.filter(x=>!list.has(x.u)),...isi].sort((x,y)=>x.u<y.u?-1:1),'Perbarui akun');
+    baru=[...list];for(const i of['nu','np','many'])$(i).value='';say('m2','Tersimpan. Menunggu aktif di aplikasi peserta…');
+    $('hasil').innerHTML='<p><b>Kirim ke pesertanya sekarang.</b> Password tidak ditampilkan lagi setelah ini.</p>'+baru.map(([u,p],i)=>`<div class="card"><pre>Username: ${esc(u)}\nPassword: ${esc(p)}</pre><div class="acts"><button data-b="${i}">Bagikan</button><button data-s="${i}">Salin</button></div></div>`).join('');
+    $('hasil').scrollIntoView({block:'nearest'});
+  }catch(e){say('m2','Belum tersimpan. '+kata(e),'bad')}
+  busy=false;$('save').disabled=false;
+}
+$('save').onclick=()=>{
+  if(busy)return;const no=t=>say('m2',t,'bad'),rows=$('many').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.split(/\s+/)),u1=$('nu').value.trim(),p1=$('np').value.trim(),list=new Map();
+  if(!u1&&p1)return no('Username belum diisi.');if(u1)rows.unshift([uname(u1)||u1,...(p1?[p1]:[])]);if(!rows.length)return no('Isi username dulu.');
+  for(const[u0,p,...x]of rows){const u=uname(u0),e=!/^.{3,30}$/.test(u)?'username harus 3–30 huruf atau angka':x.length?'satu baris hanya boleh berisi username dan password':p&&/\s/.test(p)?'password tidak boleh memakai spasi':p&&p.length<6?'password minimal 6 karakter':list.has(u)?'username tertulis dua kali':'';
+    if(e)return no(`"${u0}" belum bisa disimpan: ${e}.`);list.set(u,p||rnd(10))}
+  tambah(list)};
+$('hasil').onclick=e=>{const b=e.target,i=b.dataset.b??b.dataset.s;if(i==null)return;const t=pesan(...baru[i]);b.dataset.b!=null?bagi(t,b):salin(t,b)};
+$('list').onclick=async e=>{const d=e.target.dataset;if(busy)return;
+  if(d.r){$('nu').value=d.r;$('np').value='';$('np').focus();say('m2',`Isi password baru untuk ${d.r}, atau kosongkan, lalu tekan Simpan peserta.`);$('nu').scrollIntoView({block:'center'});return}
+  if(!d.u)return;if(sure!==d.u){sure=d.u;return daftar()}
+  sure='';busy=true;say('m2','Menghapus…');try{await tulis(a=>a.filter(x=>x.u!==d.u),'Hapus akun');$('hasil').innerHTML='';say('m2',`${d.u} dihapus. Menunggu aktif…`)}catch(x){say('m2','Belum terhapus. '+kata(x),'bad')}busy=false;daftar()};
+$('cari').oninput=daftar;
+$('link').innerHTML=`<code>${esc(DASAR)}</code>`;$('bl').onclick=e=>bagi(DASAR,e.target);$('sl').onclick=e=>salin(DASAR,e.target);
+async function buka(t){token=t;const{a}=await ambil();ACC=a;$('masuk').hidden=true;$('isi').hidden=false;daftar()}
+$('hub').onclick=async()=>{const t=$('tk').value.trim();if(!t)return say('m1','Token belum diisi.','bad');say('m1','Menghubungkan…');try{const r=await(token=t,gh(`/repos/${OWNER}/${REPO}`));if(!r.permissions?.push)throw{code:404};await buka(t);simpan('muroj-token',t);$('tk').value='';say('m1','')}catch(e){say('m1',kata(e),'bad')}};
+$('lepas').onclick=()=>{simpan('muroj-token',null);location.reload()};
+const t0=baca('muroj-token');if(t0){say('m1','Menghubungkan…');buka(t0).then(()=>say('m1','')).catch(e=>say('m1',kata(e)+(e.code===0?' Buka lagi setelah tersambung.':''),'bad'))}
+let ask=null;$('inst').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>{$('inst').hidden=true;$('how').hidden=true});
+$('inst').onclick=async()=>{if(ask){const e=ask;ask=null;return e.prompt()}$('how').hidden=false;$('how').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Di Safari, tekan Bagikan, lalu "Tambah ke Layar Utama".':'Di Chrome, tekan menu titik tiga, lalu "Tambahkan ke layar utama" atau "Instal aplikasi".'};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
